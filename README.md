@@ -8,7 +8,21 @@ Built with **Tauri v2 + React + TypeScript** for a native-feeling, lightweight d
 
 Open source and MIT licensed. Contributions and pull requests are welcome.
 
-Now updated to v1.1!
+## Changelog
+
+### v1.2 · December 18, 2026
+
+- Slimy walks in daylight during focus sessions and sleeps under the moon during breaks. A thin line of light follows Slimy as she moves.
+- The new pixel clock and progress bar fit in the same 231 px window.
+- Fixed a bug that reset the countdown when you changed timer settings during a paused session.
+- Open a task’s **…** menu to rename, move or delete it with the keyboard. **Undo delete** puts the last task back where it was.
+- The title bar shows the unlock shortcut while the window is pinned. You can also toggle Pin Mode from the system tray.
+- Split settings into **Display**, **Timer** and **Window**. Keyboard focus is easier to see, and Slimy stays still if you’ve turned on reduced motion.
+
+### v1.1 · September 29, 2026
+
+- Added separate controls for showing the slime, timer and task list.
+- Added more themes and individual reset buttons for timer settings.
 
 ## Why
 
@@ -47,7 +61,7 @@ The timer supports the standard Pomodoro workflow:
 
 Timer values can be edited directly or using dedicated increment/decrement controls. Each timer value also has an individual reset control for quickly returning to its default value.
 
-The timer state drives the slime's behavior automatically.
+If you change the duration during a session, the timer keeps its remaining time. Reset the timer to use the new duration right away.
 
 ### Pixel-art Slime
 
@@ -76,7 +90,7 @@ Tasks can be reordered in two ways:
 - Dedicated move-up and move-down controls
 
 #### Task Controls
-The completion checkbox uses a larger invisible hit area while keeping the visual checkbox compact. This makes completion easier to click without increasing visual density or interfering with adjacent controls.
+Open the **…** menu next to a task to rename, move or delete it. After a deletion, choose **Undo delete** above the list to restore the task to its previous position.
 
 ## Modules
 
@@ -90,14 +104,9 @@ Hiding a module automatically adapts the internal layout while preserving the na
 
 ## Settings
 
-Settings are organized into functional sections to keep the panel compact and easier to navigate:
-
-- **Appearance**: Theme, window opacity, background blur
-- **Modules**: Show slime animation, show timer, show to-do list
-- **Window**: Always on Top, window position
-- **General**: Chiptune sound effects, desktop notifications
-- **Timer**: Focus duration, short-break duration, long-break duration, focus cycles before long break, auto-start next session, Pomodoro cycle reset
-- **Pin Mode**: Can be enabled or disabled independently from Always on Top
+- **Display** lets you pick a theme, adjust opacity and blur, and choose which modules to show.
+- **Timer** controls session lengths, cycles and automatic starts.
+- **Window** contains window positioning, Always on Top, sounds, notifications and the shortcut for leaving Pin Mode.
 
 ## Window Behavior & Pin Mode
 
@@ -109,7 +118,7 @@ Settings are organized into functional sections to keep the panel compact and ea
 - Optional Always on Top and system tray integration
 
 ### Pin Mode
-**Pin Mode** enables click-through behavior, allowing the widget to remain visible while preventing it from blocking interaction with applications underneath it.
+Click the pin in the title bar or toggle **Pin Mode** from the system tray. Clicks pass through the pinned window to the app underneath. The title bar shows the shortcut to unlock it.
 
 Pin Mode is independent from **Always on Top**:
 - Always on Top can be enabled without Pin Mode.
@@ -162,6 +171,12 @@ Built-in palettes:
 - **Dracula**
 - **Gruvbox**
 - **100% Black**
+- **Nord**
+- **Catppuccin Mocha**
+- **Tokyo Night**
+- **Solarized Dark**
+- **One Dark**
+- **Monokai**
 
 ## Layout & Dimensions
 
