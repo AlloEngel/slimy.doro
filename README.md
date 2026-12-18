@@ -8,10 +8,32 @@ Built with **Tauri v2 + React + TypeScript** for a native-feeling, lightweight d
 
 Open source and MIT licensed. Contributions and pull requests are welcome.
 
+## Install on Windows (64-bit)
+
+[Download slimy.doro 1.2.0 for Windows](https://github.com/AlloEngel/slimy.doro/releases/download/v1.2.0/slimy.doro_1.2.0_x64-setup.exe) · [Release notes and checksum](https://github.com/AlloEngel/slimy.doro/releases/tag/v1.2.0)
+
+**This installer is unsigned.** Windows may show an unknown publisher warning. Check the SHA-256 before opening the file.
+
+1. If slimy.doro is running, choose **Quit slimy.doro** from the system tray.
+2. Open `slimy.doro_1.2.0_x64-setup.exe` and follow the setup prompts. Setup installs the app for your Windows account and may need internet access to download Microsoft Edge WebView2.
+3. Launch **slimy.doro** from the Start menu.
+
+<details>
+<summary>How to check the download</summary>
+
+Open PowerShell in your downloads folder and run the command below. Compare the result with the SHA-256 on the release page. If the values differ, delete the download.
+
+```powershell
+Get-FileHash .\slimy.doro_1.2.0_x64-setup.exe -Algorithm SHA256
+```
+
+</details>
+
 ## Changelog
 
 ### v1.2 · December 18, 2026
 
+- Added a Windows x64 installer. The app now restricts webview permissions and checks saved data before loading it.
 - Slimy walks in daylight during focus sessions and sleeps under the moon during breaks. A thin line of light follows Slimy as she moves.
 - The new pixel clock and progress bar fit in the same 231 px window.
 - Fixed a bug that reset the countdown when you changed timer settings during a paused session.
@@ -267,16 +289,16 @@ The slime uses $32 \times 32$ pixel sprite sheets rendered through a canvas anim
 | **jump** | `jump` | 12 | Task completed / session finished |
 | **death** | `death` | 5 | Timer canceled or reset |
 
-## Requirements
+## Build requirements
 
 - [Node.js](https://nodejs.org/) 18+
 - [Rust](https://www.rust-lang.org/tools/install) (stable) + your platform's Tauri build tools ([prerequisites here](https://v2.tauri.app/start/prerequisites/))
 
-## Getting Started
+## Run from source
 
 1. Install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
 
 2. Generate application icons:
