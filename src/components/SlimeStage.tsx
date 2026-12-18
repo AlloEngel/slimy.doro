@@ -58,7 +58,8 @@ export function SlimeStage() {
         <div className="stage" data-resting={resting}>
             <Landscape resting={resting} tall={tall} />
             <canvas ref={canvas} width={config.frameSize} height={config.frameSize}
-                style={{ filter: getSlimeFilter(themeId) }} role="img" aria-label={`Slime companion, ${active}`} />
+                style={{ filter: `${getSlimeFilter(themeId)} var(--rim-light)` }}
+                role="img" aria-label={`Slime companion, ${active}`} />
             {active === "sleep" && <span className="slime-note" aria-hidden="true">zZ</span>}
             {reduced && event && (
                 <span className="slime-note" aria-hidden="true">{event.kind === "jump" ? "♥" : "↺"}</span>
