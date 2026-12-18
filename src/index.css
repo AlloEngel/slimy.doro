@@ -2,412 +2,413 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Deep blue slime palette */
-  --surface: #172038;
-  --surface-soft: #253a5e;
-  --accent: #73bed3;
-  --accent-dim: #4f8fba;
-  --text: #cbd5e1;
-  --text-deep: #f1f5f9;
-  --on-accent: #172038;
-
-  color-scheme: dark;
-}
-
-html,
-body,
-#root {
+html, body, #root {
   height: 100%;
-  margin: 0;
-  padding: 0;
-  background: transparent;
   overflow: hidden;
-  -webkit-user-select: none;
-  user-select: none;
-  font-family: "Pixelify Sans", cursive, sans-serif;
-  font-weight: 500;
-}
-
-.pixelated {
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-}
-
-/*
- * The native window is 70% of the original logical layout.
- *
- * Instead of transform: scale(), the app uses CSS zoom so the browser
- * performs the scaling as part of layout. The logical dimensions remain
- * the original 270px-wide design, while the rendered result occupies
- * exactly the 189px native window.
- */
-.app-scale {
-  width: 330px;
-  height: 546px;
-  zoom: 0.7;
-}
-
-.app-scale-no-todo {
-  width: 330px;
-  height: 329px;
-  zoom: 0.7;
-}
-
-/* Both branches now assume a dark surface — "dark" mode uses the
-   theme's own light text color, "light" mode is a universal white
-   with shadow for when the surface is mostly transparent and an
-   unknown desktop background shows through. */
-.contrast-dark {
-  color: var(--text-deep);
-}
-
-.contrast-light {
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
-
-::-webkit-scrollbar {
-  width: 5px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-track {
   background: transparent;
 }
+
+body {
+  font: 500 13px/1.35 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+}
+
+.widget {
+  --line: color-mix(in srgb, var(--text-deep) 16%, transparent);
+  --edge: color-mix(in srgb, var(--text-deep) 48%, var(--surface));
+  --muted: color-mix(in srgb, var(--text-deep) 76%, var(--surface));
+  --panel: color-mix(in srgb, var(--surface-soft) 52%, var(--surface));
+  --hover: color-mix(in srgb, var(--accent) 17%, var(--surface));
+  --ink: color-mix(in srgb, var(--accent) 75%, var(--text-deep));
+  --mono: Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+  color: var(--text-deep);
+  background: color-mix(in srgb, var(--surface) var(--opacity), transparent);
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+.widget::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+.widget[data-theme="cream"] { color-scheme: light; }
+.widget[data-translucent="true"] {
+  --muted: var(--text-deep);
+  --ink: var(--text-deep);
+  --halo: 0 1px 1px var(--surface), 0 -1px 1px var(--surface),
+          1px 0 1px var(--surface), -1px 0 1px var(--surface);
+  text-shadow: var(--halo);
+}
+
+[data-translucent="true"] :is(.clock svg, .titlebar svg, .task-row svg, .sprout) {
+  filter: drop-shadow(0 1px 0 var(--surface)) drop-shadow(0 0 1px var(--surface));
+}
+
+[data-translucent="true"] [role="checkbox"] span { box-shadow: 0 0 0 1px var(--surface); }
+[data-translucent="true"] :is(.primary, .settings, .task-actions, input) { text-shadow: none; }
+[data-translucent="true"] .settings {
+  --muted: color-mix(in srgb, var(--text-deep) 76%, var(--surface));
+  --ink: color-mix(in srgb, var(--accent) 75%, var(--text-deep));
+}
+
+.preview { box-shadow: 0 12px 36px #10152b38; }
+[hidden] { display: none !important; }
+
+button, input, select {
+  border-radius: 7px;
+  min-width: 0;
+  color: inherit;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 26px;
+  min-height: 26px;
+  flex-shrink: 0;
+  transition: transform 100ms;
+}
+
+button svg { width: 15px; height: 15px; stroke-width: 2.2; }
+button:enabled:hover { background-color: var(--hover); }
+button:enabled:hover:where(:not(.primary, [aria-pressed="true"])) { color: var(--ink); }
+button:enabled:active { transform: translateY(1px); }
+button:disabled { opacity: .46; }
+button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--ink); }
+
+button.primary, .pages button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  box-shadow: inset 0 2px #fff3, inset 0 -3px #0002;
+}
+
+button.primary:enabled:hover { background: color-mix(in srgb, var(--accent) 92%, var(--text-deep)); color: var(--on-accent); }
+button.primary:enabled:active { box-shadow: inset 0 2px #0002; }
+
+input:not([type="range"]), select {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  padding-inline: 8px;
+  height: 31px;
+  user-select: text;
+}
+
+input::placeholder { color: var(--muted); }
+input[type="range"] { width: 100%; height: 24px; accent-color: var(--accent); }
+input[type="number"] { appearance: textfield; text-align: center; }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
+select, input[type="range"]:enabled { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--text-deep);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+:focus-visible:is(button.primary, .pages button) {
+  outline-color: var(--text-deep);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--edge); }
+
+.dashboard, .settings, .session, .tasks {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dashboard, .settings { height: 100%; }
+.titlebar, .settings header, .tasks header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.titlebar {
+  height: 34px;
+  padding: 4px 6px 2px;
+  color: var(--text);
+  gap: 2px;
+}
+
+.titlebar h1 {
+  flex: 1;
+  font: bold 13px var(--mono);
+  letter-spacing: -.4px;
+  color: var(--text-deep);
+  padding-left: 2px;
+}
+
+.titlebar h1 span, kbd { color: var(--ink); }
+.titlebar [aria-pressed="true"] + h1 { text-align: center; font: inherit; font-size: 12px; }
+kbd { font: bold 12px var(--mono); }
+.titlebar button:enabled:last-child:hover { background: #9e3245; color: white; }
+
+.session {
+  flex: 0 0 192px;
+  justify-content: center;
+}
+
+.session:last-child { flex: 1; }
+
+.stage {
+  --sky: color-mix(in srgb, var(--accent-dim) 27%, var(--surface));
+  --horizon: color-mix(in srgb, var(--accent) 52%, var(--surface));
+  --cloud: color-mix(in srgb, var(--accent) 75%, var(--surface));
+  --ridge: color-mix(in srgb, var(--accent-dim) 68%, var(--surface));
+  --woods: color-mix(in srgb, var(--accent-dim) 36%, var(--surface));
+  --starlight: #ffe3a4;
+  flex: 1;
+  min-height: 64px;
+  position: relative;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--sky) var(--opacity), transparent) 40%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="cream"] .stage { --starlight: #a54132; }
+[data-theme="black"] .stage { --starlight: white; }
+.stage[data-resting="true"] {
+  --starlight: var(--text-deep);
+  --horizon: color-mix(in srgb, var(--accent-dim) 55%, var(--surface));
+  --cloud: var(--ridge);
+}
+
+.landscape { opacity: clamp(0%, calc(var(--opacity) * 1.7), 100%); width: 100%; height: 100%; position: absolute; inset: 0; }
+.stage canvas {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  left: calc(50% - 48px);
+  top: calc(80% - 69px);
+  image-rendering: pixelated;
+}
+
+.stage:only-child canvas {
+  width: 160px;
+  height: 160px;
+  left: calc(50% - 80px);
+  bottom: -31px;
+  top: auto;
+}
+
+.slime-note {
+  position: absolute;
+  top: 10%;
+  left: 62%;
+  color: var(--text-deep);
+  font: bold 14px var(--mono);
+  text-shadow: 1px 1px var(--surface);
+  animation: doze 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes doze { to { transform: translate(3px, -4px); } }
+
+.timer {
+  padding: 1px 13px 12px;
+  display: grid;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.timer:only-child { gap: 15px; }
+.session-info, .timer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.session-info { font: 600 12px/16px var(--mono); color: var(--muted); }
+.session-info strong { color: var(--ink); }
+.session-info span:last-child { border-left: 1px solid var(--edge); padding-left: 8px; }
+.clock svg { margin: auto; max-width: 100%; }
+.progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress div { height: 100%; background: var(--accent); }
+.timer-actions button {
+  width: 35px;
+  height: 35px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.timer-actions svg { width: 16px; height: 16px; }
+.timer-actions .primary { flex: 1; background-color: var(--accent); border: none; }
+.timer-actions .primary svg { width: 14px; height: 14px; }
+.empty-widget { display: grid; justify-items: center; gap: 12px; margin: auto; }
+.empty-widget button { padding: 8px 14px; }
+
+.tasks {
+  flex: 1;
+  padding: 2px 12px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.tasks header { height: 31px; }
+.tasks h2, .preferences h2 {
+  font: bold 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.task-count { font: 12px var(--mono); color: var(--muted); }
+.undo { font-weight: 600; font-size: 12px; color: var(--ink); padding: 0 4px; }
+.tasks form { display: flex; gap: 6px; }
+.tasks input { flex: 1; width: 100%; }
+.tasks form button { width: 31px; }
+.tasks form svg { stroke-width: 3; }
+.task-hint { font-size: 11.5px; color: var(--ink); margin-top: 3px; }
+.tasks ul {
+  flex: 1;
+  min-height: 0;
+  margin: 3px -7px 0;
+  padding: 3px 5px;
+  overflow-y: auto;
+  scroll-padding: 4px;
+}
+
+.tasks li + li { border-top: 1px solid var(--line); }
+.tasks li[data-dragging="true"] { opacity: .55; }
+.task-row, .task-actions { display: flex; align-items: center; }
+.task-row { min-height: 34px; cursor: grab; }
+.task-row button { color: var(--muted); }
+.task-title { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 5px 3px; }
+[aria-checked="true"] + .task-title { text-decoration: line-through; color: var(--muted); }
+[role="checkbox"] span {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid var(--muted);
+}
+
+[role="checkbox"][aria-checked="true"] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+[role="checkbox"] svg { width: 100%; height: 100%; stroke-width: 3.5; }
+.task-actions { background: var(--panel); justify-content: space-between; padding: 3px; border-radius: 6px; }
+.task-actions button { padding: 0 5px; font-size: 12px; }
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sprout {
+  width: 2px;
+  height: 2px;
+  margin: 10px 0 2px;
+  background: var(--accent);
+  box-shadow: 0 -2px var(--accent), 0 -4px var(--accent),
+    -2px -6px var(--accent), -4px -6px var(--accent), -4px -8px var(--accent),
+    -6px -8px var(--accent), -2px -8px var(--accent),
+    2px -6px var(--accent), 4px -6px var(--accent), 2px -8px var(--accent),
+    4px -8px var(--accent), 6px -8px var(--accent), 6px -10px var(--accent),
+    -4px 2px var(--edge), -2px 2px var(--edge), 0 2px var(--edge), 2px 2px var(--edge), 4px 2px var(--edge);
+}
+
+.settings { background: var(--surface); }
+.settings header { height: 42px; padding: 3px 10px 0 13px; }
+.settings h1 { font-weight: 700; font-size: 16px; }
+.settings header button { background: var(--panel); }
+.pages {
+  display: flex;
+  margin: 0 10px 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel);
+  gap: 3px;
+}
+
+.pages button { flex: 1; font-size: 12px; min-height: 28px; }
+.preferences { overflow-y: auto; padding: 6px 12px 12px; scroll-padding: 5px; }
+.preferences h2 { color: var(--ink); margin: 13px 0 4px; }
+.preferences h2:first-child { margin-top: 3px; }
+.preferences p { font-size: 12px; line-height: 1.4; color: var(--muted); margin: 3px 0; }
+.toggle, .theme, .opacity, .cycles, .positions, .number-field {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 36px;
+}
+
+.theme select { max-width: 146px; font-size: 12px; }
+.opacity { margin-top: 8px; flex-wrap: wrap; gap: 1px; }
+.opacity span { font: bold 12px var(--mono); color: var(--ink); }
+.toggle { text-align: left; }
+.toggle + .toggle { border-top: 1px solid var(--line); border-radius: 0; }
+.toggle span {
+  background: var(--panel);
+  width: 32px;
+  height: 18px;
+  border-radius: 12px;
+  position: relative;
+  border: 1px solid var(--edge);
+}
+
+.toggle span::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 120ms;
+}
+
+.toggle[aria-checked="true"] span { background: var(--accent); border-color: var(--accent); }
+.toggle[aria-checked="true"] span::after { transform: translateX(14px); background: var(--on-accent); }
+.toggle svg { margin: 2px; width: 12px; height: 12px; color: var(--on-accent); stroke-width: 3; }
+.positions button, .cycles button, .number-field button { background: var(--panel); }
+.positions button { width: 34px; height: 31px; }
+.cycles button { padding-inline: 6px; font-size: 12px; }
+.number-field label { flex: 1; font-size: 12px; }
+.number-field input[type="number"] { width: 37px; height: 27px; padding: 0; font: bold 13px var(--mono); }
+.number-field button:last-child { background: transparent; }
+.number-field svg { width: 14px; height: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button:enabled:active { transform: none; }
 }
 
-button:focus-visible,
-input:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Retro RPG button: crisp border, inset highlight/shadow, slime glow.
-   Used on the main Start/Pause CTA (requirement #6). */
-.btn-pixel {
-  border: 2px solid color-mix(in srgb, var(--accent) 65%, black);
-  box-shadow:
-          inset 0 -3px 0 0 color-mix(in srgb, var(--accent) 45%, black),
-          inset 0 2px 0 0 color-mix(in srgb, white 25%, transparent),
-          0 0 14px 0 color-mix(in srgb, var(--accent) 55%, transparent);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.btn-pixel:active {
-  transform: translateY(2px);
-  box-shadow:
-          inset 0 2px 0 0 color-mix(in srgb, var(--accent) 45%, black),
-          0 0 6px 0 color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-/* =====================================================================
-   Button surfaces
-   =====================================================================
-   Shared surface classes used by every functional control (icon
-   buttons, snap-position buttons, cycle reset, toggle switches, the
-   primary Start/Pause CTA, etc). Colors are derived from the active
-   theme's own CSS variables (--text-deep, --accent, --surface...)
-   rather than hardcoded black/white overlays, so a single class keeps
-   correct contrast on every theme — light or dark — and at every
-   opacity level.
-
-   Each class has a plain baseline look (used when Background Blur is
-   off) and a ".glass-mode" override (used when it's on) — see the
-   dedicated section below.
-   ===================================================================== */
-
-/* Neutral secondary surface: icon buttons, snap-position buttons,
-   the settings/minimize/close controls, cycle reset. */
-.btn-surface {
-  background-color: color-mix(in srgb, var(--text-deep) 8%, transparent);
-  border: 1px solid transparent;
-}
-
-.btn-surface:hover {
-  background-color: color-mix(in srgb, var(--text-deep) 14%, transparent);
-}
-
-/* Selected/active variant (e.g. Pin Mode enabled). Independent of
-   glass mode so the selected state always reads clearly. */
-.btn-surface-active {
-  background-color: var(--accent);
-  color: var(--on-accent);
-}
-
-/* Minimal control with no resting background, only a hover surface.
-   Used by the compact up/down task-reorder chevrons. */
-.btn-ghost {
-  background-color: transparent;
-}
-
-.btn-ghost:hover {
-  background-color: color-mix(in srgb, var(--text-deep) 12%, transparent);
-}
-
-/* Primary call-to-action surface (Start/Pause). */
-.btn-primary {
-  background-color: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid transparent;
-  box-shadow: 0 6px 16px rgba(51, 59, 77, 0.28);
-}
-
-.btn-primary:hover {
-  filter: brightness(1.1);
-}
-
-/* Compact primary surface for small controls (add-task button). */
-.btn-primary-compact {
-  background-color: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid transparent;
-}
-
-.btn-primary-compact:hover {
-  filter: brightness(1.05);
-}
-
-/* Toggle switch track/thumb. */
-.toggle-track {
-  background-color: color-mix(in srgb, var(--text-deep) 16%, transparent);
-  border: 1px solid transparent;
-}
-
-.toggle-track:hover {
-  background-color: color-mix(in srgb, var(--text-deep) 22%, transparent);
-}
-
-.toggle-track-on {
-  background-color: var(--accent);
-}
-
-.toggle-track-on:hover {
-  background-color: var(--accent);
-}
-
-.toggle-thumb {
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-/* =====================================================================
-   Glassmorphism variants — active only while Background Blur is on.
-   =====================================================================
-   App.tsx adds the ".glass-mode" class to the app root whenever
-   settings.blurBackground is true. While active, buttons swap their
-   flat translucent surface for a frosted-glass treatment: a soft
-   gradient fill, backdrop blur, a faint border, and a thin top
-   highlight to suggest a lit glass edge. Everything is built from
-   color-mix() over the active theme's own variables so the effect
-   stays cohesive with whichever theme and opacity level is active,
-   instead of a generic fixed-color glass panel. The effect is kept
-   subtle (moderate blur radius, low-opacity fills) so controls still
-   read primarily as functional buttons rather than decoration.
-   ===================================================================== */
-
-.glass-mode .btn-surface {
-  background: linear-gradient(
-          160deg,
-          color-mix(in srgb, var(--surface-soft) 55%, transparent),
-          color-mix(in srgb, var(--surface) 30%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--text-deep) 16%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-          inset 0 1px 0 0 color-mix(in srgb, white 20%, transparent),
-          0 2px 6px rgba(0, 0, 0, 0.22);
-}
-
-.glass-mode .btn-surface:hover {
-  background: linear-gradient(
-          160deg,
-          color-mix(in srgb, var(--surface-soft) 72%, transparent),
-          color-mix(in srgb, var(--surface) 45%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-.glass-mode .btn-surface-active {
-  background: color-mix(in srgb, var(--accent) 85%, transparent);
-  border-color: color-mix(in srgb, white 35%, var(--accent));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-          inset 0 1px 0 0 color-mix(in srgb, white 35%, transparent),
-          0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.glass-mode .btn-ghost:hover {
-  background: color-mix(in srgb, var(--surface-soft) 55%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.glass-mode .btn-primary {
-  background: linear-gradient(
-          160deg,
-          color-mix(in srgb, var(--accent) 95%, white 5%),
-          color-mix(in srgb, var(--accent) 78%, transparent)
-  );
-  border-color: color-mix(in srgb, white 30%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-          inset 0 1px 0 0 color-mix(in srgb, white 35%, transparent),
-          0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.glass-mode .btn-primary-compact {
-  background: linear-gradient(
-          160deg,
-          color-mix(in srgb, var(--accent) 95%, white 5%),
-          color-mix(in srgb, var(--accent) 75%, transparent)
-  );
-  border-color: color-mix(in srgb, white 30%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 0 0 color-mix(in srgb, white 30%, transparent);
-}
-
-.glass-mode .toggle-track {
-  background: color-mix(in srgb, var(--surface-soft) 45%, transparent);
-  border-color: color-mix(in srgb, var(--text-deep) 16%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.glass-mode .toggle-track:hover {
-  background: color-mix(in srgb, var(--surface-soft) 62%, transparent);
-}
-
-.glass-mode .toggle-track-on {
-  background: color-mix(in srgb, var(--accent) 85%, transparent);
-  border-color: color-mix(in srgb, white 30%, transparent);
-  box-shadow: inset 0 1px 0 0 color-mix(in srgb, white 30%, transparent);
-}
-
-.glass-mode .toggle-track-on:hover {
-  background: color-mix(in srgb, var(--accent) 85%, transparent);
-}
-
-.glass-mode .toggle-thumb {
-  background-color: color-mix(in srgb, white 92%, var(--accent) 8%);
-  box-shadow:
-          0 1px 3px rgba(0, 0, 0, 0.4),
-          inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
-}
-
-/* =====================================================================
-   Todo list controls
-   =====================================================================
-   The checkbox, reorder, favorite, and delete controls are bound
-   directly to the active theme's own tokens (--text-deep, --accent)
-   instead of the ambient `currentColor`. `currentColor` here would
-   otherwise resolve through `.contrast-light`, which forces literal
-   white at low window opacity for outside-window legibility — on a
-   light theme (e.g. Cozy Cream) that makes these controls blend into
-   the light surface and become effectively invisible. Binding to the
-   theme tokens directly keeps them legible against that theme's own
-   surface at every opacity level.
-   ===================================================================== */
-
-.todo-checkbox {
-  border-color: color-mix(in srgb, var(--text-deep) 45%, transparent);
-}
-
-.todo-checkbox:hover {
-  border-color: var(--accent);
-}
-
-.todo-checkbox-checked {
-  border-color: var(--accent);
-  background-color: var(--accent);
-}
-
-/* Reorder chevrons: icon color derived from the theme; background
-   hover handled separately by .btn-ghost. */
-.todo-icon-btn {
-  color: color-mix(in srgb, var(--text-deep) 55%, transparent);
-}
-
-.todo-icon-btn:hover {
-  color: var(--text-deep);
-}
-
-/* Favorite (unselected) and delete icons: muted theme text at rest,
-   accent on hover. */
-.todo-icon-muted {
-  color: color-mix(in srgb, var(--text-deep) 45%, transparent);
-}
-
-.todo-icon-muted:hover {
-  color: var(--accent);
-}
-
-/* =====================================================================
-   Form inputs
-   =====================================================================
-   Shared surface for every actual text/number/select input in the
-   application (add-task field, inline task rename, timer duration
-   fields, theme selector).
-
-   The input surface is derived from the active theme instead of using
-   a fixed light or dark fill. A subtle mix between --surface and
-   --surface-soft keeps inputs visually integrated with dark themes
-   while still giving light themes enough separation to read as
-   editable controls.
-
-   The border provides additional separation when the two theme
-   surfaces are visually close, and the focus state uses the theme's
-   accent color.
-   ===================================================================== */
-
-.input-surface {
-  background-color: color-mix(
-          in srgb,
-          var(--surface-soft) 45%,
-          var(--surface)
-  );
-  color: var(--text-deep);
-  border: 1px solid color-mix(
-          in srgb,
-          var(--text-deep) 22%,
-          transparent
-  );
-}
-
-.input-surface::placeholder {
-  color: color-mix(
-          in srgb,
-          var(--text-deep) 55%,
-          transparent
-  );
-}
-
-.input-surface:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.input-surface:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+@media (forced-colors: active) {
+  button, .toggle span, [role="checkbox"] span { border: 1px solid ButtonText; }
+  .toggle span::after { background: ButtonText !important; }
+  .pages button[aria-pressed="true"], .toggle[aria-checked="true"] span { border: 2px solid Highlight; }
+  .clock svg { fill: CanvasText; }
+  .landscape { display: none; }
 }

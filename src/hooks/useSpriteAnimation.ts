@@ -14,6 +14,7 @@ interface UseSpriteAnimationResult {
 export function useSpriteAnimation(
   config: SpriteAnimationConfig,
   onComplete?: () => void,
+  reducedMotion = false,
 ): UseSpriteAnimationResult {
   const [frameIndex, setFrameIndex] = useState(0);
   const rafRef = useRef<number | undefined>(undefined);
@@ -23,6 +24,7 @@ export function useSpriteAnimation(
 
   useEffect(() => {
     setFrameIndex(0);
+    if (reducedMotion) return;
     lastFrameTimeRef.current = 0;
     const frameDuration = 1000 / config.fps;
     let currentFrame = 0;
@@ -58,7 +60,7 @@ export function useSpriteAnimation(
     };
     // Re-run whenever the underlying sheet/frame-count/fps/loop changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.src, config.frameCount, config.fps, config.loop]);
+  }, [config.src, config.frameCount, config.fps, config.loop, reducedMotion]);
 
   return { frameIndex };
 }

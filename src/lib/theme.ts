@@ -1,4 +1,4 @@
-import type { OpacityPreset, Theme } from "@/types";
+import type { Theme } from "@/types";
 
 /**
  * Centralized theme registry.
@@ -31,8 +31,8 @@ const THEME_REGISTRY: Record<string, Theme> = {
     colors: {
       surface: "#F9F5F1",
       surfaceSoft: "#F2ECE4",
-      accent: "#E08E79",
-      accentDim: "#C97A65",
+      accent: "#A54132",
+      accentDim: "#BF6950",
       text: "#4E596F",
       textDeep: "#333B4D",
       onAccent: "#FFFFFF",
@@ -129,7 +129,7 @@ const THEME_REGISTRY: Record<string, Theme> = {
     colors: {
       surface: "#002B36",
       surfaceSoft: "#073642",
-      accent: "#2AA198",
+      accent: "#4EC9BC",
       accentDim: "#268BD2",
       text: "#93A1A1",
       textDeep: "#EEE8D5",
@@ -183,21 +183,6 @@ export function getThemes(): Theme[] {
  */
 export function getThemeById(themeId: string): Theme {
   return THEME_REGISTRY[themeId] ?? DEFAULT_THEME;
-}
-
-/**
- * Below this opacity the cream surface no longer provides enough
- * contrast against arbitrary desktop backgrounds, so text/icons switch
- * to pure white with a soft drop shadow instead of slate.
- */
-const LOW_OPACITY_CONTRAST_THRESHOLD: OpacityPreset = 40;
-
-export function resolveContrastMode(opacity: OpacityPreset): "light" | "dark" {
-  return opacity <= LOW_OPACITY_CONTRAST_THRESHOLD ? "light" : "dark";
-}
-
-export function opacityToAlpha(opacity: OpacityPreset): number {
-  return opacity / 100;
 }
 
 /** Convert a theme into CSS custom properties applied at the document root. */

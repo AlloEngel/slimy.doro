@@ -45,6 +45,7 @@ interface AppState {
 
     // Remaining seconds in the current Pomodoro session.
     secondsLeft: number;
+    sessionDuration: number;
 
     // Indicates whether the current timer is actively running.
     isRunning: boolean;
@@ -104,14 +105,8 @@ interface AppState {
 
     // Removes a task from the list.
     deleteTask: (id: string) => void;
+    restoreTask: (task: Task, index: number) => void;
 
-    // Moves a task one position upward.
-    moveTaskUp: (id: string) => void;
-
-    // Moves a task one position downward.
-    moveTaskDown: (id: string) => void;
-
-    // Moves a task with mouse drag.
     moveTask: (taskId: string, targetIndex: number) => void;
 
     // Starts or pauses the current Pomodoro session.
@@ -180,6 +175,7 @@ export const useAppStore = create<AppState>((set) => ({
 
     mode: "focus",
     secondsLeft: DEFAULT_SETTINGS.timer.focusMinutes * 60,
+    sessionDuration: DEFAULT_SETTINGS.timer.focusMinutes * 60,
     isRunning: false,
     cycle: 1,
     lastEvent: null,
@@ -208,12 +204,14 @@ export const useAppStore = create<AppState>((set) => ({
         const settings = {
             ...DEFAULT_SETTINGS,
             ...(storedSettings ?? {}),
+            timer: { ...DEFAULT_SETTINGS.timer, ...storedSettings?.timer },
         };
 
         set({
             settings,
             tasks: storedTasks ?? [],
             secondsLeft: secondsForMode("focus", settings),
+            sessionDuration: secondsForMode("focus", settings),
             hydrated: true,
         });
     },
@@ -354,13 +352,6 @@ export const useAppStore = create<AppState>((set) => ({
             return { settings };
         }),
 
-    /**
-     * Updates one or more timer configuration values.
-     *
-     * When the timer is stopped, changing its duration immediately
-     * updates the displayed remaining time. A running timer keeps
-     * its current countdown unchanged.
-     */
     updateTimerSettings: (partial) =>
         set((state) => {
             const timer = {
@@ -375,13 +366,12 @@ export const useAppStore = create<AppState>((set) => ({
 
             persistSettings(settings);
 
-            const secondsLeft = state.isRunning
-                ? state.secondsLeft
-                : secondsForMode(state.mode, settings);
-
+            const inProgress = state.isRunning || state.secondsLeft < state.sessionDuration;
+            const duration = secondsForMode(state.mode, settings);
             return {
                 settings,
-                secondsLeft,
+                cycle: Math.min(state.cycle, timer.cyclesBeforeLongBreak),
+                ...(!inProgress && { secondsLeft: duration, sessionDuration: duration }),
             };
         }),
 
@@ -602,9 +592,17 @@ export const useAppStore = create<AppState>((set) => ({
             return { tasks };
         }),
 
-    /**
-     * Removes a task from the list and persists the new order.
-     */
+    restoreTask: (task, index) =>
+        set((state) => {
+            if (state.tasks.length >= MAX_TASKS || state.tasks.some((item) => item.id === task.id)) {
+                return state;
+            }
+            const tasks = [...state.tasks];
+            tasks.splice(index, 0, task);
+            persistTasks(tasks);
+            return { tasks };
+        }),
+
     deleteTask: (id) =>
         set((state) => {
             const tasks = state.tasks.filter(
@@ -617,62 +615,9 @@ export const useAppStore = create<AppState>((set) => ({
         }),
 
     /**
-     * Moves a task one position upward.
-     */
-    moveTaskUp: (id) =>
-        set((state) => {
-            const index = state.tasks.findIndex(
-                (task) => task.id === id,
-            );
-
-            if (index <= 0) {
-                return state;
-            }
-
-            const tasks = [...state.tasks];
-
-            [tasks[index - 1], tasks[index]] = [
-                tasks[index],
-                tasks[index - 1],
-            ];
-
-            persistTasks(tasks);
-
-            return { tasks };
-        }),
-
-    /**
-     * Moves a task one position downward.
-     */
-    moveTaskDown: (id) =>
-        set((state) => {
-            const index = state.tasks.findIndex(
-                (task) => task.id === id,
-            );
-
-            if (
-                index === -1 ||
-                index >= state.tasks.length - 1
-            ) {
-                return state;
-            }
-
-            const tasks = [...state.tasks];
-
-            [tasks[index], tasks[index + 1]] = [
-                tasks[index + 1],
-                tasks[index],
-            ];
-
-            persistTasks(tasks);
-
-            return { tasks };
-        }),
-
-    /**
      * Moves a task directly to a specific position.
      *
-     * Used by drag and drop.
+     * Used by the arrow buttons and drag and drop.
      */
     moveTask: (taskId, targetIndex) =>
         set((state) => {
@@ -728,6 +673,7 @@ export const useAppStore = create<AppState>((set) => ({
 
             return {
                 isRunning: false,
+                sessionDuration: secondsForMode(state.mode, state.settings),
                 secondsLeft: secondsForMode(
                     state.mode,
                     state.settings,
@@ -817,7 +763,7 @@ function computeAdvance(
         if (state.mode === "long-break") {
             nextCycle = 1;
         } else {
-            nextCycle = state.cycle + 1;
+            nextCycle = state.cycle % settings.timer.cyclesBeforeLongBreak + 1;
         }
     }
 
@@ -835,7 +781,7 @@ function computeAdvance(
                     : "Break's over — ready for another round?";
 
             void notify(
-                "Pixel Slime Pomodoro",
+                "slimy.doro",
                 label,
             );
         }
@@ -844,6 +790,7 @@ function computeAdvance(
     return {
         mode: nextMode,
         cycle: nextCycle,
+        sessionDuration: secondsForMode(nextMode, settings),
         secondsLeft: secondsForMode(
             nextMode,
             settings,
