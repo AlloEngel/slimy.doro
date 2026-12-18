@@ -1,7 +1,7 @@
 {
   "name": "pixel-slime-pomodoro",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "A cozy desktop Pomodoro overlay with a pixel-art slime companion and integrated to-do list.",
   "scripts": {

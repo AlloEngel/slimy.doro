@@ -1,7 +1,7 @@
 # src-tauri/Cargo.toml
 [package]
 name = "pixel-slime-pomodoro"
-version = "1.0.0"
+version = "1.2.0"
 description = "A cozy pixel-art Pomodoro overlay with a slime companion."
 authors = ["you"]
 edition = "2021"
