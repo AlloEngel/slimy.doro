@@ -207,9 +207,26 @@ export const useAppStore = create<AppState>((set) => ({
             timer: { ...DEFAULT_SETTINGS.timer, ...storedSettings?.timer },
         };
 
+        const tasks = storedTasks ?? [];
+        if (!Array.isArray(tasks) || tasks.length > MAX_TASKS ||
+            tasks.some(task => typeof task?.id !== "string" || typeof task.title !== "string")) {
+            throw new Error("Invalid saved tasks");
+        }
+        for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof AppSettings)[]) {
+            if (typeof settings[key] !== typeof DEFAULT_SETTINGS[key]) {
+                throw new Error("Invalid saved settings");
+            }
+        }
+        const { timer } = settings;
+        const counts = [timer.focusMinutes, timer.shortBreakMinutes, timer.longBreakMinutes, timer.cyclesBeforeLongBreak];
+        if (!counts.every(value => Number.isSafeInteger(value) && value > 0 && value <= 999) ||
+            typeof timer.autoStartNext !== "boolean") {
+            throw new Error("Invalid timer settings");
+        }
+
         set({
             settings,
-            tasks: storedTasks ?? [],
+            tasks,
             secondsLeft: secondsForMode("focus", settings),
             sessionDuration: secondsForMode("focus", settings),
             hydrated: true,

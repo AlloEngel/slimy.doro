@@ -6,7 +6,7 @@ import { useWindowDrag } from "@/hooks/useWindowDrag";
 import { getThemeById, themeToCssVars } from "@/lib/theme";
 import { COMPACT_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH } from "@/lib/layout";
 import {
-    isTauri, setAlwaysOnTop, setBackgroundEffect, setWindowHeight, setWindowWidth,
+    closeApp, isTauri, setAlwaysOnTop, setBackgroundEffect, setWindowHeight, setWindowWidth,
 } from "@/lib/tauri";
 import { SlimeStage } from "@/components/SlimeStage";
 import { TimerDisplay } from "@/components/TimerDisplay";
@@ -18,6 +18,7 @@ export default function App() {
     const hydrated = useAppStore((s) => s.hydrated);
     const hydrate = useAppStore((s) => s.hydrate);
     const settings = useAppStore((s) => s.settings);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const settingsButton = useRef<HTMLButtonElement>(null);
     const { pinned, togglePin } = useClickThrough();
@@ -27,7 +28,7 @@ export default function App() {
 
     usePomodoroTicker();
     useEffect(() => {
-        void hydrate();
+        void hydrate().catch(() => setLoadFailed(true));
     }, [hydrate]);
 
     useEffect(() => {
@@ -45,7 +46,7 @@ export default function App() {
         if (pinned) setSettingsOpen(false);
     }, [pinned]);
 
-    if (!hydrated) return null;
+    if (!hydrated && !loadFailed) return null;
 
     const theme = getThemeById(settings.themeId);
     const opacity = blurBackground ? 38 : settings.opacity;
@@ -55,6 +56,19 @@ export default function App() {
         width: WINDOW_WIDTH,
         height,
     } as CSSProperties;
+
+    if (loadFailed) {
+        return (
+            <main className="widget grid" style={style} onMouseDown={handleDragStart}>
+                <section className="empty-widget p-4 text-center" role="alert">
+                    <strong>Couldn’t load saved data</strong>
+                    <p>Check config.json and tasks.json in the app data folder. Your files are unchanged.</p>
+                    <button className="primary" onClick={() => location.reload()}>Try again</button>
+                    <button onClick={closeApp}>Close</button>
+                </section>
+            </main>
+        );
+    }
 
     return (
         <main

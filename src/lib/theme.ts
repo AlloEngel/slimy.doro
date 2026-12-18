@@ -182,7 +182,7 @@ export function getThemes(): Theme[] {
  * exists in the registry).
  */
 export function getThemeById(themeId: string): Theme {
-  return THEME_REGISTRY[themeId] ?? DEFAULT_THEME;
+  return Object.prototype.hasOwnProperty.call(THEME_REGISTRY, themeId) ? THEME_REGISTRY[themeId] : DEFAULT_THEME;
 }
 
 /** Convert a theme into CSS custom properties applied at the document root. */

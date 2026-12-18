@@ -131,23 +131,6 @@ export async function setWindowHeight(
 }
 
 /**
- * Nudge the native window position by a small amount.
- *
- * Kept for compatibility with existing window-position behavior.
- */
-export async function moveWindowBy(
-    dx: number,
-    dy: number,
-): Promise<void> {
-  if (!isTauri) return;
-
-  await invoke("move_window_by", {
-    dx,
-    dy,
-  });
-}
-
-/**
  * Start native Tauri window dragging.
  */
 export async function startWindowDrag(): Promise<void> {

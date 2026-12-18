@@ -310,24 +310,3 @@ pub fn start_drag<R: Runtime>(
         .start_dragging()
         .map_err(|e| e.to_string())
 }
-
-/// Moves the window by the requested physical pixel offset.
-///
-/// This command is used for incremental native window movement.
-#[tauri::command]
-pub fn move_window_by<R: Runtime>(
-    window: WebviewWindow<R>,
-    dx: f64,
-    dy: f64,
-) -> Result<(), String> {
-    let position = window
-        .outer_position()
-        .map_err(|e| e.to_string())?;
-
-    window
-        .set_position(PhysicalPosition::new(
-            position.x + dx as i32,
-            position.y + dy as i32,
-        ))
-        .map_err(|e| e.to_string())
-}

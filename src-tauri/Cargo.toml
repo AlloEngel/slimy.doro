@@ -3,7 +3,7 @@
 name = "pixel-slime-pomodoro"
 version = "1.2.0"
 description = "A cozy pixel-art Pomodoro overlay with a slime companion."
-authors = ["you"]
+authors = ["Allo Engel"]
 edition = "2021"
 rust-version = "1.77"
 
@@ -16,13 +16,12 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
-tauri-plugin-fs = "2"
 tauri-plugin-notification = "2"
-tauri-plugin-positioner = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tempfile = "3"
 
 # This block was accidentally dropped in an earlier edit — restored here.
 # window-state isn't supported on mobile targets, hence the cfg gate.
